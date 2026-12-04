@@ -95,7 +95,67 @@ $('mlCheck').onclick = async () => {
   }
 };
 
-$('mlConnect').onclick = () => {
-  msg('A autorização será liberada após concluir a integração no servidor.');
+$('mlConnect').onclick = async () => {
+  try {
+    $('mlConnect').disabled = true;
+    $('mlStatus').textContent = 'Iniciando autorização...';
+
+    const d = await mlApi({ acao: 'autorizar' });
+    const url = new URL(d.url);
+
+    if (url.origin !== 'https://auth.mercadolivre.com.br') {
+      throw Error('Endereço de autorização inválido.');
+    }
+
+    sessionStorage.setItem(
+      'ml_oauth_state',
+      url.searchParams.get('state')
+    );
+
+    window.location.assign(url.toString());
+
+  } catch (e) {
+    $('mlStatus').textContent = e.message;
+    $('mlConnect').disabled = false;
+  }
 };
+
+async function concluirMercadoLivre() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code');
+  const state = params.get('state');
+  const erro = params.get('error');
+
+  if (!code && !erro) return;
+
+  history.replaceState(null, '', location.pathname);
+
+  const esperado = sessionStorage.getItem('ml_oauth_state');
+  sessionStorage.removeItem('ml_oauth_state');
+
+  if (erro || !code || !state || state !== esperado) {
+    $('mlStatus').textContent =
+      'Autorização cancelada ou inválida. Tente novamente.';
+    return;
+  }
+
+  try {
+    $('mlStatus').textContent = 'Conectando Mercado Livre...';
+
+    await mlApi({
+      acao: 'concluir',
+      code: code,
+      state: state
+    });
+
+    $('mlStatus').textContent = 'Mercado Livre conectado!';
+    $('mlStatus').style.color = 'green';
+
+  } catch (e) {
+    $('mlStatus').textContent =
+      'Falha na autorização. Tente conectar novamente.';
+  }
+}
+
+concluirMercadoLivre();
 </script></html>
