@@ -92,11 +92,11 @@ async function mlApi(dados) {
 
 $('mlCheck').onclick = async () => {
   try {
-    const d = await mlApi({ acao: 'status' });
+    const d = await mlApi({ acao: 'verificar_conta' });
 
-    $('mlStatus').textContent = d.conectado
-      ? 'Mercado Livre conectado'
-      : 'Conta ainda não conectada';
+  $('mlStatus').textContent = d.conectado
+  ? 'Conectado: ' + d.vendedor
+  : 'Conta ainda não conectada';
   } catch (e) {
     $('mlStatus').textContent = e.message;
   }
