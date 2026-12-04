@@ -165,4 +165,36 @@ async function concluirMercadoLivre() {
 }
 
 concluirMercadoLivre();
+const mlCategoria = document.createElement('button');
+
+mlCategoria.textContent = 'Testar categoria';
+mlCategoria.className = 'secondary';
+
+mlBox.append(mlCategoria);
+
+mlCategoria.onclick = async () => {
+  const titulo = prompt(
+    'Informe o título da placa:',
+    'Placa principal TV Samsung 43 polegadas'
+  );
+
+  if (!titulo) return;
+
+  try {
+    $('mlStatus').textContent = 'Buscando categoria...';
+
+    const d = await mlApi({
+      acao: 'categoria',
+      titulo: titulo
+    });
+
+    $('mlStatus').textContent = d.categorias?.length
+      ? d.categorias.map(c => c.nome + ' - ' + c.id).join(' | ')
+      : 'Nenhuma categoria encontrada';
+
+  } catch (e) {
+    $('mlStatus').textContent = e.message;
+  }
+};
+
 </script></html>
