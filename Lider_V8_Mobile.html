@@ -1,24 +1,215 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Líder Anunciador Mobile</title><style>*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#14243b;font:16px system-ui}header{background:#14243b;color:white;padding:20px}main{max-width:740px;margin:auto;padding:16px}section{background:white;border:1px solid #dbe2ec;border-radius:16px;padding:18px;margin-bottom:14px}h1,h2{margin:0 0 14px}h1{font-size:23px}h2{font-size:19px}input,textarea,button{font:inherit;border-radius:9px;padding:12px;width:100%;margin:5px 0;border:1px solid #cbd5e1}button{background:#145cbb;color:white;border:0;font-weight:600;cursor:pointer}button.secondary{background:#e6edf6;color:#14243b}button:disabled{opacity:.5}label{display:block;font-size:13px;margin-top:9px}textarea{min-height:110px}nav{display:flex;gap:8px}img{width:100px;height:100px;object-fit:contain;background:#f1f5f9;border-radius:8px}#photos{display:flex;gap:8px;flex-wrap:wrap}.muted{color:#53657d;font-size:14px}.item{border-top:1px solid #ddd;padding:12px 0}#msg{white-space:pre-wrap} [hidden]{display:none!important}</style><header><h1>Líder Anunciador</h1>Foto → revisão → estoque na nuvem</header><main><section id="login"><h2>Entrar</h2><input id="email" type="email" placeholder="E-mail" autocomplete="username"><input id="password" type="password" placeholder="Senha" autocomplete="current-password"><button id="enter">Entrar</button></section><section id="nav" hidden><nav><button id="new">Novo anúncio</button><button id="stock" class="secondary">Estoque</button><button id="logout" class="secondary">Sair</button></nav></section><section id="notice"><div id="msg" role="status">Conectando…</div></section><section id="editor" hidden><h2>Fotografar placa</h2><p class="muted">Adicione até 8 fotos da mesma placa. Fotografe a etiqueta e a placa inteira.</p><label>Câmera<input type="file" id="camera" accept="image/*" capture="environment"></label><label>Galeria<input type="file" id="gallery" accept="image/*" multiple></label><div id="photos"></div><button id="analyze">Identificar com Gemini</button><button id="clear" class="secondary">Limpar novas fotos</button><h2>Revisar anúncio</h2><div id="fields"></div><button id="search" class="secondary">Conferir código no Google</button><button id="ml" class="secondary">Pesquisar preços no Mercado Livre</button><button id="save">Salvar na nuvem</button><p class="muted">Publicação direta ainda não disponível. Confirme códigos, compatibilidade e preço.</p></section><section id="inventory" hidden><h2>Estoque compartilhado</h2><input id="filter" placeholder="Pesquisar código, marca ou SKU"><button id="refresh" class="secondary">Atualizar estoque</button><div id="list"></div><button id="more" class="secondary">Carregar mais</button></section></main><script type="module">
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Líder Anunciador Mobile</title><style>*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#14243b;font:16px system-ui}header{background:#14243b;color:white;padding:20px}main{max-width:740px;margin:auto;padding:16px}section{background:white;border:1px solid #dbe2ec;border-radius:16px;padding:18px;margin-bottom:14px}h1,h2{margin:0 0 14px}h1{font-size:23px}h2{font-size:19px}input,textarea,button{font:inherit;border-radius:9px;padding:12px;width:100%;margin:5px 0;border:1px solid #cbd5e1}button{background:#145cbb;color:white;border:0;font-weight:600;cursor:pointer}button.secondary{background:#e6edf6;color:#14243b}button:disabled{opacity:.5}label{display:block;font-size:13px;margin-top:9px}textarea{min-height:110px}nav{display:flex;gap:8px;flex-wrap:wrap}nav button{flex:1;min-width:110px}img{width:100px;height:100px;object-fit:contain;background:#f1f5f9;border-radius:8px}#photos{display:flex;gap:8px;flex-wrap:wrap}.muted{color:#53657d;font-size:14px}.item{border-top:1px solid #ddd;padding:12px 0}#msg{white-space:pre-wrap} [hidden]{display:none!important}header{position:sticky;top:0;z-index:3;padding:12px 20px}header h1{margin:0}main{max-width:900px}#fields{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}#fields label:has(textarea),#fields label:has(#f_titulo){grid-column:1/-1}details{margin:12px 0}summary{cursor:pointer;font-weight:600}#notice{position:sticky;top:66px;z-index:2;padding:10px;background:#eff6ff}#photos img{width:120px;height:120px}#actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}#actions button{min-height:50px}.pricehint{font-size:13px;color:#52657a}@media(max-width:500px){main{padding:9px}section{padding:14px}#fields{gap:0 8px}#actions{grid-template-columns:1fr}nav button{font-size:14px;padding:9px}} </style><header><h1>Líder Anunciador</h1>V11 • Foto → revisão → publicação manual</header><main><section id="login"><h2>Entrar</h2><input id="email" type="email" placeholder="E-mail" autocomplete="username"><input id="password" type="password" placeholder="Senha" autocomplete="current-password"><button id="enter">Entrar</button></section><section id="nav" hidden><nav><button id="new">Novo anúncio</button><button id="stock" class="secondary">Estoque</button><button id="publishQueue" class="secondary">Publicar</button><button id="logout" class="secondary">Sair</button></nav></section><section id="notice"><div id="msg" role="status">Conectando…</div></section><section id="editor" hidden><h2>Fotografar placa</h2><p class="muted">Adicione até 8 fotos da mesma placa. Fotografe a etiqueta e a placa inteira.</p><label>Câmera<input type="file" id="camera" accept="image/*" capture="environment"></label><label>Galeria<input type="file" id="gallery" accept="image/*" multiple></label><div id="photos"></div><button id="background" class="secondary">Tratar fundo das novas fotos (experimental)</button><p class="muted">Funciona melhor com fundo liso. Compare a prévia e escolha a foto que deseja usar. A original será preservada.</p><button id="analyze">✨ Preparar anúncio pelas fotos</button><button id="clear" class="secondary">Limpar novas fotos</button><h2>Revisar anúncio</h2><div id="fields"></div><details><summary>Mais informações do estoque</summary><div id="advanced"></div></details><div id="dup" role="status" class="muted"></div><button id="search" class="secondary">Conferir código no Google</button><button id="ml" class="secondary">Pesquisar preços no Mercado Livre</button><button id="images" class="secondary">Comparar imagens pelo código</button><div class="pricehint">Preço: pesquise ofertas reais e informe o menor valor comparável abaixo.</div><input id="competitor" type="number" min="0.01" step="0.01" placeholder="Menor preço encontrado (R$)"><button id="discount" class="secondary">Aplicar 5% de desconto</button><div id="actions"><button id="save">Salvar na nuvem</button><button id="next">Salvar e fotografar próxima</button></div><button id="manualCurrent" class="secondary">Salvar e preparar publicação manual</button><p class="muted">Confira códigos, compatibilidade e preço. A publicação é feita no site do Mercado Livre.</p></section><section id="inventory" hidden><h2>Estoque compartilhado</h2><input id="filter" placeholder="Pesquisar código, marca ou SKU"><button id="refresh" class="secondary">Atualizar estoque</button><div id="list"></div><button id="more" class="secondary">Carregar mais</button></section><section id="manual" hidden><h2>Publicação manual</h2><p class="muted">Abra um cadastro, copie os dados e envie as fotos no Mercado Livre. Nenhuma publicação será feita automaticamente.</p><button id="openML">Abrir Mercado Livre — vender</button><button id="queueRefresh" class="secondary">Atualizar fila de publicação</button><div id="queue"></div><div id="manualDetail" hidden><hr><h2 id="manualTitle"></h2><div id="manualFields"></div><h2>Fotos para o anúncio</h2><div id="manualPhotos"></div><p class="muted">Baixe as fotos individualmente. No celular, se abrir uma imagem, mantenha pressionado para salvá-la.</p><button id="copyAll" class="secondary">Copiar ficha completa</button><hr><h2>Depois de publicar</h2><label>Link do anúncio ou código MLB<input id="listingLink" placeholder="https://produto.mercadolivre.com.br/MLB-... ou MLB123..."></label><button id="markPublished">Registrar como publicado</button><button id="backQueue" class="secondary">Voltar à fila</button></div></section></main><script type="module">
 import {createClient} from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const sb=createClient('https://pjxkarwwygxikcmiycyc.supabase.co','sb_publishable_h3Lj5QyvT4CZdvwQDmrl0w_htojq_MJ');
-const $=id=>document.getElementById(id), msg=t=>$('msg').textContent=t;let user=null, files=[],paths=[],editing=null,rows=[],page=0,busy=false,previewEpoch=0;
-const fields={sku:'SKU',marca:'Marca',tipo:'Tipo',codigo:'Código principal',codigo_adicional:'Código adicional',modelo:'Modelo (confirmar)',titulo:'Título',descricao:'Descrição',preco:'Preço R$',custo:'Custo R$',quantidade:'Quantidade',garantia:'Garantia em dias',condicao:'Condição',status:'Status'};
-for(const [k,v] of Object.entries(fields)){let l=document.createElement('label');l.textContent=v;let e=document.createElement(k==='descricao'?'textarea':'input');e.id='f_'+k;if(['preco','custo','quantidade','garantia'].includes(k)){e.type='number';e.min='0';e.step=['preco','custo'].includes(k)?'0.01':'1'}l.append(e);$('fields').append(l)}
-const val=k=>$('f_'+k).value.trim();function fill(d){for(const k in fields)$('f_'+k).value=d[k]??''}function defaults(){return {sku:'PL-'+crypto.randomUUID().slice(0,12).toUpperCase(),quantidade:1,garantia:90,condicao:'Usada e testada',status:'Pendente'}}
-function view(which){$('editor').hidden=which!=='editor';$('inventory').hidden=which!=='inventory'}
-function fresh(){editing=null;paths=[];files=[];fill(defaults());preview();view('editor')}
-async function preview(){let epoch=++previewEpoch;const box=$('photos');box.replaceChildren();for(const p of paths){const {data}=await sb.storage.from('fotos-produtos').createSignedUrl(p,600);if(epoch!==previewEpoch)return;if(data){let i=document.createElement('img');i.src=data.signedUrl;box.append(i)}}for(const f of files){let i=document.createElement('img');i.src=f.url;box.append(i)}}
-function lock(v){busy=v;for(const id of ['save','analyze','new','stock','clear','camera','gallery','logout'])$(id).disabled=v}
-async function run(fn){if(busy)return;lock(true);try{await fn()}catch(e){msg('Erro: '+(e.message||String(e)))}finally{lock(false)}}
+const $=id=>document.getElementById(id), msg=t=>$('msg').textContent=t;let selected=null;let goNext=false,goManual=false;let user=null, files=[],paths=[],editing=null,rows=[],page=0,busy=false,previewEpoch=0;
+const fields={sku:'SKU',marca:'Marca',tipo:'Tipo',codigo:'Código principal',codigo_adicional:'Código adicional',modelo:'Modelo (confirmar)',titulo:'Título',descricao:'Descrição',preco:'Preço R$',custo:'Custo R$',quantidade:'Quantidade',garantia:'Garantia contratual em dias (0 = sem adicional)',condicao:'Condição',status:'Status'};
+for(const [k,v] of Object.entries(fields)){let l=document.createElement('label');l.textContent=v;let e=document.createElement(k==='descricao'?'textarea':'input');e.id='f_'+k;if(['preco','custo','quantidade','garantia'].includes(k)){e.type='number';e.min='0';e.step=['preco','custo'].includes(k)?'0.01':'1'}if(k==='sku')e.placeholder='Automático ao salvar';l.append(e);$(['sku','custo','quantidade','garantia','condicao','status','codigo_adicional'].includes(k)?'advanced':'fields').append(l)}
+const val=k=>$('f_'+k).value.trim();function fill(d){for(const k in fields)$('f_'+k).value=d[k]??''}function defaults(){return {sku:'',quantidade:1,garantia:0,condicao:'Usada e testada',status:'Pendente'}}
+function view(which){$('editor').hidden=which!=='editor';$('inventory').hidden=which!=='inventory';$('manual').hidden=which!=='manual'}
+function fresh(){goNext=false;goManual=false;$('dup').textContent='';$('competitor').value='';editing=null;paths=[];files=[];fill(defaults());preview();view('editor')}
+async function preview(){let epoch=++previewEpoch;const box=$('photos');box.replaceChildren();for(const p of paths){const {data}=await sb.storage.from('fotos-produtos').createSignedUrl(p,600);if(epoch!==previewEpoch)return;if(data){let i=document.createElement('img');i.src=data.signedUrl;box.append(i);if(p.endsWith('/tratada.jpg')){const {data:o}=await sb.storage.from('fotos-produtos').createSignedUrl(p.replace(/tratada\.jpg$/,'original'),600);if(epoch!==previewEpoch)return;if(o){let a=document.createElement('a');a.href=o.signedUrl;a.target='_blank';a.rel='noopener';a.textContent='Ver original';box.append(a)}}}}for(const f of files){let card=document.createElement('div');let i=document.createElement('img');i.src=f.url;i.alt='Original';card.append(i);if(f.treated){let j=document.createElement('img');j.src=f.treated;j.alt='Fundo tratado';card.append(j);let l=document.createElement('label');let c=document.createElement('input');c.type='checkbox';c.style.width='auto';c.checked=!!f.useTreated;c.onchange=()=>f.useTreated=c.checked;l.append(c,document.createTextNode(' Usar tratada'));card.append(l)}box.append(card)}}
+function lock(v){busy=v;for(const id of ['save','next','analyze','new','stock','clear','camera','gallery','logout','enter','background','publishQueue','manualCurrent','queueRefresh','markPublished','backQueue','refresh','more'])$(id).disabled=v}
+async function run(fn){if(busy)return;lock(true);try{await fn()}catch(e){goNext=false;goManual=false;msg('Erro: '+(e.message||String(e)))}finally{lock(false)}}
 async function image(file){const url=URL.createObjectURL(file);try{const im=new Image();im.src=url;await im.decode();const scale=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext('2d').drawImage(im,0,0,c.width,c.height);const data=c.toDataURL('image/jpeg',.84);return {url:data,data:data.split(',')[1],mime_type:'image/jpeg',original:file}}finally{URL.revokeObjectURL(url)}}
 for(const id of ['camera','gallery'])$(id).onchange=()=>run(async()=>{for(const f of $(id).files){if(files.length+paths.length>=8){msg('Limite de 8 fotos por placa.');break}files.push(await image(f))}$(id).value='';await preview();msg('Fotos adicionadas. Toque em Identificar com Gemini.')});$('clear').onclick=()=>{files=[];preview()};
 $('enter').onclick=()=>run(async()=>{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value=''});
 $('logout').onclick=()=>run(async()=>{const {error}=await sb.auth.signOut();if(error)throw error});
-sb.auth.onAuthStateChange((event,s)=>{const old=user?.id;user=s?.user??null;$('login').hidden=!!user;$('nav').hidden=!user;if(!user){view('');msg('Entre com o usuário criado no Supabase.')}else if(old!==user.id){fresh();msg('Conectado. Adicione fotos para começar.')}});
+sb.auth.onAuthStateChange((event,s)=>{const old=user?.id;user=s?.user??null;$('login').hidden=!!user;$('nav').hidden=!user;if(!user){selected=null;view('');msg('Entre com o usuário criado no Supabase.')}else if(old!==user.id){fresh();msg('Conectado. Adicione fotos para começar.')}});
 $('new').onclick=()=>{fresh();msg('Novo anúncio.')};$('stock').onclick=()=>{view('inventory');load(true)};
-$('analyze').onclick=()=>run(async()=>{if(!files.length)throw Error('Adicione fotos novas para analisar.');msg('Analisando fotografias…');const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Entre novamente.');const r=await fetch('https://pjxkarwwygxikcmiycyc.supabase.co/functions/v1/analisar-placa',{method:'POST',headers:{apikey:'sb_publishable_h3Lj5QyvT4CZdvwQDmrl0w_htojq_MJ',Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({fotos:files.map(({data,mime_type})=>({data,mime_type}))})});const d=await r.json();if(!r.ok||d.erro)throw Error((d.erro||d.message||'Falha na análise')+' ('+(d.codigo||r.status)+')');for(const k of ['marca','tipo','codigo','codigo_adicional','modelo','titulo','descricao'])if(typeof d[k]==='string')$('f_'+k).value=d[k];msg('Anúncio preparado. Confira os dados e pesquise o preço. '+(typeof d.observacoes==='string'?d.observacoes:''))});
+$('analyze').onclick=()=>run(async()=>{if(!files.length)throw Error('Adicione fotos novas para analisar.');msg('Analisando fotografias…');const {data:{session}}=await sb.auth.getSession();if(!session)throw Error('Entre novamente.');const r=await fetch('https://pjxkarwwygxikcmiycyc.supabase.co/functions/v1/analisar-placa',{method:'POST',headers:{apikey:'sb_publishable_h3Lj5QyvT4CZdvwQDmrl0w_htojq_MJ',Authorization:'Bearer '+session.access_token,'Content-Type':'application/json'},body:JSON.stringify({fotos:files.map(({data,mime_type})=>({data,mime_type}))})});const d=await r.json();if(!r.ok||d.erro)throw Error((d.erro||d.message||'Falha na análise')+' ('+(d.codigo||r.status)+')');for(const k of ['marca','tipo','codigo','codigo_adicional','titulo','descricao'])if(typeof d[k]==='string')$('f_'+k).value=d[k];await duplicate();msg((d.modelo?'Modelo sugerido (confirme): '+d.modelo+' — ':'')+'Anúncio preparado. Confira os dados e pesquise o preço. '+(typeof d.observacoes==='string'?d.observacoes:''))});
 $('search').onclick=()=>window.open('https://www.google.com/search?q='+encodeURIComponent('"'+val('codigo')+'" placa TV'),'_blank','noopener');$('ml').onclick=()=>window.open('https://lista.mercadolivre.com.br/'+encodeURIComponent(val('codigo')),'_blank','noopener');
-$('save').onclick=()=>run(async()=>{if(!user)throw Error('Entre novamente.');if(!val('sku'))throw Error('Informe o SKU.');if(!paths.length&&!files.length)throw Error('Adicione fotos.');const d={};for(const k in fields){let x=val(k);d[k]=['preco','custo','quantidade','garantia'].includes(k)?(x===''?null:Number(x)):x}if(d.status==='Publicado')throw Error('Publicação ainda não disponível.');if(d.quantidade===null||!Number.isInteger(d.quantidade)||d.quantidade<0||d.garantia===null||!Number.isInteger(d.garantia)||d.garantia<0)throw Error('Confira quantidade e garantia.');if([d.preco,d.custo].some(x=>x!==null&&(!Number.isFinite(x)||x<0)))throw Error('Confira valores.');const added=[];try{for(const f of files){const p=user.id+'/'+crypto.randomUUID()+'/original';const {error}=await sb.storage.from('fotos-produtos').upload(p,f.original,{contentType:f.original.type||'application/octet-stream'});if(error)throw error;added.push(p)}d.fotos=[...paths,...added];const q=editing?sb.from('produtos').update(d).eq('id',editing):sb.from('produtos').insert(d);const {data,error}=await q.select().single();if(error)throw error;editing=data.id;paths=d.fotos;files=[];await preview();msg('Salvo na nuvem: '+d.sku+' — disponível nos dois aparelhos.')}catch(e){if(added.length)await sb.storage.from('fotos-produtos').remove(added);throw e}});
-async function load(reset){return run(async()=>{if(reset){page=0;rows=[]}let q=sb.from('produtos').select('*').order('criado_em',{ascending:false}).range(page*50,page*50+49);let s=$('filter').value.trim().replace(/[^\p{L}\p{N} _.-]/gu,'');if(s)q=q.or(['codigo','codigo_adicional','marca','sku','titulo'].map(k=>k+'.ilike.%'+s+'%').join(','));let {data,error}=await q;if(error)throw error;rows.push(...data);page++;$('more').hidden=data.length<50;const list=$('list');list.replaceChildren();for(const d of rows){const div=document.createElement('div');div.className='item';const t=document.createElement('strong');t.textContent=d.titulo||d.codigo||d.sku;div.append(t);const p=document.createElement('p');p.textContent=d.sku+' · '+(d.preco==null?'Sem preço':'R$ '+Number(d.preco).toFixed(2))+' · '+d.status;div.append(p);const b=document.createElement('button');b.textContent='Revisar / editar';b.className='secondary';b.onclick=()=>{editing=d.id;paths=Array.isArray(d.fotos)?d.fotos:[];files=[];fill(d);view('editor');preview();msg('Editando '+d.sku)};div.append(b);list.append(div)}msg(rows.length+' cadastro(s) carregado(s).')})}
+$('next').onclick=()=>{if(!busy){goNext=true;$('save').click()}};$('save').onclick=()=>run(async()=>{if(!user)throw Error('Entre novamente.');if(editing&&!val('sku'))throw Error('Informe o SKU existente.');if(!paths.length&&!files.length)throw Error('Adicione fotos.');const d={};for(const k in fields){let x=val(k);d[k]=['preco','custo','quantidade','garantia'].includes(k)?(x===''?null:Number(x)):x}if(d.status==='Publicado'&&!editing)throw Error('Registre a publicação pela central de publicação manual.');if(d.quantidade===null||!Number.isInteger(d.quantidade)||d.quantidade<0||d.garantia===null||!Number.isInteger(d.garantia)||d.garantia<0)throw Error('Confira quantidade e garantia.');if([d.preco,d.custo].some(x=>x!==null&&(!Number.isFinite(x)||x<0)))throw Error('Confira valores.');const duplicateRows=await duplicate();if(duplicateRows.length&&!confirm('Existe placa com o mesmo código. Salvar como outra unidade?')){goNext=false;goManual=false;return}const added=[];const uploaded=[];try{for(const f of files){const p=user.id+'/'+crypto.randomUUID()+'/original';const {error}=await sb.storage.from('fotos-produtos').upload(p,f.original,{contentType:f.original.type||'application/octet-stream'});if(error)throw error;uploaded.push(p);if(f.treated&&f.useTreated){const t=p.replace(/original$/,'tratada.jpg');const blob=await (await fetch(f.treated)).blob();const {error:te}=await sb.storage.from('fotos-produtos').upload(t,blob,{contentType:'image/jpeg'});if(te)throw te;uploaded.push(t);added.push(t)}else added.push(p)}d.fotos=[...paths,...added];const q=editing?sb.from('produtos').update(d).eq('id',editing):sb.from('produtos').insert(d);const {data,error}=await q.select().single();if(error)throw error;editing=data.id;d.sku=data.sku;$('f_sku').value=data.sku;paths=d.fotos;files=[];await preview();if(goManual){goManual=false;view('manual');$('queue').hidden=true;await showManual(data);window.scrollTo(0,0)}else if(goNext){fresh();msg('Salvo na nuvem. Fotografe a próxima placa.');window.scrollTo(0,0)}else{msg('Salvo na nuvem: '+d.sku+' — disponível nos dois aparelhos.')}}catch(e){goNext=false;throw e}});
+async function load(reset){return run(async()=>{if(reset){page=0;rows=[]}let q=sb.from('produtos').select('*').order('criado_em',{ascending:false}).range(page*50,page*50+49);let s=$('filter').value.trim().replace(/[^\p{L}\p{N} _.-]/gu,'');if(s)q=q.or(['codigo','codigo_adicional','marca','sku','titulo'].map(k=>k+'.ilike.%'+s+'%').join(','));let {data,error}=await q;if(error)throw error;rows.push(...data);page++;$('more').hidden=data.length<50;const list=$('list');list.replaceChildren();for(const d of rows){const div=document.createElement('div');div.className='item';const t=document.createElement('strong');t.textContent=d.titulo||d.codigo||d.sku;div.append(t);const p=document.createElement('p');p.textContent=d.sku+' · '+(d.preco==null?'Sem preço':'R$ '+Number(d.preco).toFixed(2))+' · '+d.status;div.append(p);const b=document.createElement('button');b.textContent='Revisar / editar';b.className='secondary';b.onclick=()=>{editing=d.id;paths=Array.isArray(d.fotos)?d.fotos:[];files=[];fill(d);view('editor');preview();msg('Editando '+d.sku)};div.append(b);const m=document.createElement('button');m.textContent=d.status==='Publicado'?'Ver ficha publicada':'Preparar publicação';m.onclick=()=>run(async()=>{view('manual');$('queue').hidden=true;await showManual(d)});div.append(m);list.append(div)}msg(rows.length+' cadastro(s) carregado(s).')})}
+async function duplicate(){const code=val('codigo');$('dup').textContent='';if(!code)return [];let q=sb.from('produtos').select('id,sku,titulo').ilike('codigo',code.replace(/[%_]/g,'')).limit(20);if(editing)q=q.neq('id',editing);const {data,error}=await q;if(error)throw error;$('dup').textContent=data.length?'Atenção: código já cadastrado ('+data.map(x=>x.sku).join(', ')+'). Confira se é outra unidade.':'Nenhum código igual encontrado no estoque.';return data}
+$('f_codigo').addEventListener('change',()=>run(duplicate));
+$('images').onclick=()=>{if(!val('codigo'))return msg('Informe o código.');window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(val('codigo')),'_blank','noopener')};
+$('discount').onclick=()=>{const n=Number($('competitor').value);if(!(n>0))return msg('Informe um preço real encontrado.');$('f_preco').value=(Math.floor(n*95)/100).toFixed(2);msg('Preço sugerido aplicado. Confira taxas e margem.')};
+async function treat(f){const im=new Image();im.src=f.url;await im.decode();const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const ctx=c.getContext('2d');ctx.drawImage(im,0,0);const w=c.width,h=c.height,p=ctx.getImageData(0,0,w,h),a=p.data;const corners=[0,w-1,(h-1)*w,h*w-1].map(i=>[a[4*i],a[4*i+1],a[4*i+2]]);const dist=(i,col)=>Math.hypot(a[4*i]-col[0],a[4*i+1]-col[1],a[4*i+2]-col[2]);const base=corners[0];if(corners.some(col=>Math.hypot(...col.map((v,k)=>v-base[k]))>45))return null;const seen=new Uint8Array(w*h),q=new Int32Array(w*h);let head=0,tail=0;function add(i){if(seen[i])return;seen[i]=1;if(dist(i,base)<=48)q[tail++]=i}for(let x=0;x<w;x++){add(x);add((h-1)*w+x)}for(let y=0;y<h;y++){add(y*w);add(y*w+w-1)}while(head<tail){const i=q[head++],x=i%w,y=Math.floor(i/w);if(x>0)add(i-1);if(x<w-1)add(i+1);if(y>0)add(i-w);if(y<h-1)add(i+w)}if(tail<w*h*.03||tail>w*h*.85)return null;for(let n=0;n<tail;n++){const k=4*q[n];a[k]=a[k+1]=a[k+2]=255}ctx.putImageData(p,0,0);return c.toDataURL('image/jpeg',.9)}
+$('background').onclick=()=>run(async()=>{if(!files.length)throw Error('Adicione fotos novas.');let n=0;for(const f of files){f.treated=await treat(f);f.useTreated=false;if(f.treated)n++}await preview();msg(n+' foto(s) com prévia de fundo tratado. Marque Usar tratada somente se a placa estiver intacta. Fundos complexos não são recortados.')});
 $('refresh').onclick=()=>load(true);$('filter').onchange=()=>load(true);$('more').onclick=()=>load(false);
+
+async function copyText(t){try{await navigator.clipboard.writeText(t);msg('Copiado! Cole no campo do Mercado Livre.')}catch{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();msg(ok?'Copiado!':'Não foi possível copiar. Selecione o texto manualmente.')}}
+function money(n){return n==null?'':Number(n).toFixed(2).replace('.',',')}
+function fieldRow(label,value){const div=document.createElement('div');div.className='item';const l=document.createElement('strong');l.textContent=label;const p=document.createElement('div');p.textContent=value||'Não informado';p.style.whiteSpace='pre-wrap';p.style.overflowWrap='anywhere';const b=document.createElement('button');b.className='secondary';b.textContent='Copiar '+label;b.disabled=!value;b.onclick=()=>copyText(value);div.append(l,p,b);return div}
+function ficha(d){return [['Título',d.titulo],['Descrição',d.descricao],['Preço',money(d.preco)],['Marca',d.marca],['Tipo',d.tipo],['Código',d.codigo],['Código adicional',d.codigo_adicional],['Modelo (confirmado)',d.modelo],['SKU',d.sku],['Quantidade',String(d.quantidade??1)],['Condição',d.condicao],['Garantia',Number(d.garantia||0)?String(d.garantia)+' dias':'Sem garantia contratual adicional']]}
+async function showManual(d){selected=d;$('manualDetail').hidden=false;$('manualTitle').textContent=d.sku+' — '+(d.titulo||'Sem título');$('listingLink').value=d.anuncio_ml||'';const f=$('manualFields');f.replaceChildren();for(const [k,v] of ficha(d))f.append(fieldRow(k,v));const missing=[];for(const [k,v] of [['título',d.titulo],['descrição',d.descricao],['código',d.codigo],['preço',Number(d.preco)>0],['compatibilidade',d.modelo]])if(!v)missing.push(k);msg(missing.length?'Confira antes de publicar: '+missing.join(', ')+'.':'Ficha pronta para revisão e publicação manual.');const box=$('manualPhotos');box.replaceChildren();for(const [i,path] of (Array.isArray(d.fotos)?d.fotos:[]).entries()){const card=document.createElement('div');card.className='item';const {data,error}=await sb.storage.from('fotos-produtos').createSignedUrl(path,600);if(error){card.textContent='Foto '+(i+1)+': '+error.message;box.append(card);continue}const im=document.createElement('img');im.src=data.signedUrl;im.alt='Foto '+(i+1);const b=document.createElement('button');b.className='secondary';b.textContent='Baixar foto '+(i+1);b.onclick=async()=>{b.disabled=true;try{const {data:blob,error}=await sb.storage.from('fotos-produtos').download(path);if(error)throw error;const ext=({'image/png':'png','image/webp':'webp','image/jpeg':'jpg','image/heic':'heic','image/heif':'heif'})[blob.type]||'jpg';const a=document.createElement('a');const url=URL.createObjectURL(blob);a.href=url;a.download=d.sku+'-'+(i+1)+'.'+ext;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);msg('Download solicitado: foto '+(i+1))}catch(e){msg('Erro ao baixar: '+e.message)}finally{b.disabled=false}};const a=document.createElement('a');a.href=data.signedUrl;a.target='_blank';a.rel='noopener';a.textContent='Abrir imagem';card.append(im,b,a);box.append(card)}}
+async function queueLoad(){view('manual');$('manualDetail').hidden=true;$('queue').hidden=false;selected=null;const box=$('queue');box.replaceChildren();let offset=0;let total=0;while(true){const {data,error}=await sb.from('produtos').select('*').order('criado_em',{ascending:false}).order('id').range(offset,offset+99);if(error)throw error;for(const d of data){if(d.status==='Publicado')continue;total++;const el=document.createElement('div');el.className='item';const t=document.createElement('strong');t.textContent=d.sku+' — '+(d.titulo||d.codigo||'Sem título');const p=document.createElement('p');p.textContent=(Number(d.preco)>0?'R$ '+money(d.preco):'Preço pendente')+' · '+(d.status||'Pendente');const b=document.createElement('button');b.textContent='Abrir ficha para publicar';b.onclick=()=>run(async()=>{box.hidden=true;await showManual(d);window.scrollTo(0,0)});el.append(t,p,b);box.append(el)}if(data.length<100)break;offset+=100}msg(total+' cadastro(s) ainda não publicados.');if(!total)box.textContent='Nenhum cadastro pendente.'}
+$('publishQueue').onclick=()=>run(queueLoad);$('queueRefresh').onclick=()=>run(queueLoad);$('backQueue').onclick=()=>run(queueLoad);$('manualCurrent').onclick=()=>{if(!busy){goManual=true;goNext=false;$('save').click()}};
+$('openML').onclick=()=>window.open('https://www.mercadolivre.com.br/vender','_blank','noopener');$('copyAll').onclick=()=>{if(selected)copyText(ficha(selected).map(([k,v])=>k+': '+(v||'A confirmar')).join('\n'))};
+$('markPublished').onclick=()=>run(async()=>{if(!selected)throw Error('Selecione um cadastro.');const ref=$('listingLink').value.trim();let valid=/^MLB-?\d+$/i.test(ref);try{const u=new URL(ref);valid=valid||(u.protocol==='https:'&&(u.hostname==='mercadolivre.com.br'||u.hostname.endsWith('.mercadolivre.com.br'))&&/MLB-?\d+/i.test(u.pathname))}catch{}if(!valid)throw Error('Informe o link do anúncio publicado ou o código MLB válido.');if(!confirm('Confirma que este anúncio já foi publicado no Mercado Livre?'))return;const {data,error}=await sb.from('produtos').update({status:'Publicado',anuncio_ml:ref}).eq('id',selected.id).select().single();if(error)throw error;selected=data;if(editing===data.id)fill(data);await queueLoad();msg('Publicação manual registrada. O anúncio foi retirado da fila.');});
+const mlBox = document.createElement('div');
+
+mlBox.innerHTML = `
+  <hr>
+  <strong>Mercado Livre</strong>
+  <p id="mlStatus" class="muted">
+    Verificar conexão
+  </p>
+  <button id="mlConnect"
+    style="background:#ffe600;color:#14243b">
+    Conectar Mercado Livre
+  </button>
+  <button id="mlCheck" class="secondary">
+    Verificar conexão
+  </button>
+`;
+
+$('nav').append(mlBox);
+
+async function mlApi(dados) {
+  const { data: { session } } =
+    await sb.auth.getSession();
+
+  if (!session) {
+    throw Error('Entre novamente no aplicativo.');
+  }
+
+  const { data, error } = await sb.functions.invoke(
+    'mercado-livre',
+    {
+      body: dados,
+      headers: {
+        Authorization: 'Bearer ' + session.access_token
+      }
+    }
+  );
+
+  if (error) {
+  const detalhe = await error.context?.json()
+    .catch(() => null);
+
+  throw Error(
+    detalhe?.erro || error.message
+  );
+}
+  if (data.erro) throw Error(data.erro);
+
+  return data;
+}
+
+$('mlCheck').onclick = async () => {
+  try {
+    const d = await mlApi({ acao: 'verificar_conta' });
+
+  $('mlStatus').textContent = d.conectado
+  ? 'Conectado: ' + d.vendedor
+  : 'Conta ainda não conectada';
+  } catch (e) {
+    $('mlStatus').textContent = e.message;
+  }
+};
+
+$('mlConnect').onclick = async () => {
+  try {
+    $('mlConnect').disabled = true;
+    $('mlStatus').textContent = 'Iniciando autorização...';
+
+    const d = await mlApi({ acao: 'autorizar' });
+    const url = new URL(d.url);
+
+    if (url.origin !== 'https://auth.mercadolivre.com.br') {
+      throw Error('Endereço de autorização inválido.');
+    }
+
+    sessionStorage.setItem(
+      'ml_oauth_state',
+      url.searchParams.get('state')
+    );
+
+    window.location.assign(url.toString());
+
+  } catch (e) {
+    $('mlStatus').textContent = e.message;
+    $('mlConnect').disabled = false;
+  }
+};
+
+async function concluirMercadoLivre() {
+  const params = new URLSearchParams(location.search);
+  const code = params.get('code');
+  const state = params.get('state');
+  const erro = params.get('error');
+
+  if (!code && !erro) return;
+
+  history.replaceState(null, '', location.pathname);
+
+  const esperado = sessionStorage.getItem('ml_oauth_state');
+  sessionStorage.removeItem('ml_oauth_state');
+
+  if (erro || !code || !state || state !== esperado) {
+    $('mlStatus').textContent =
+      'Autorização cancelada ou inválida. Tente novamente.';
+    return;
+  }
+
+  try {
+    $('mlStatus').textContent = 'Conectando Mercado Livre...';
+
+    await mlApi({
+      acao: 'concluir',
+      code: code,
+      state: state
+    });
+
+    $('mlStatus').textContent = 'Mercado Livre conectado!';
+    $('mlStatus').style.color = 'green';
+
+  } catch (e) {
+    $('mlStatus').textContent =
+      'Falha na autorização: ' + e.message;
+  }
+}
+
+concluirMercadoLivre();
+const mlCategoria = document.createElement('button');
+
+mlCategoria.textContent = 'Testar categoria';
+mlCategoria.className = 'secondary';
+
+mlBox.append(mlCategoria);
+
+mlCategoria.onclick = async () => {
+  const titulo = prompt(
+    'Informe o título da placa:',
+    'Placa principal TV Samsung 43 polegadas'
+  );
+
+  if (!titulo) return;
+
+  try {
+    $('mlStatus').textContent = 'Buscando categoria...';
+
+    const d = await mlApi({
+      acao: 'categoria',
+      titulo: titulo
+    });
+
+    $('mlStatus').textContent = d.categorias?.length
+      ? d.categorias.map(c => c.nome + ' - ' + c.id).join(' | ')
+      : 'Nenhuma categoria encontrada';
+
+  } catch (e) {
+    $('mlStatus').textContent = e.message;
+  }
+};
+
+
+
+const autoBtn=document.createElement('button');autoBtn.textContent='Publicar no Mercado Livre';autoBtn.style.background='#ffe600';autoBtn.style.color='#14243b';$('manualFields').before(autoBtn);
+async function publicarFicha(d){
+ if(!d || d.anuncio_ml || d.status==='Publicado')throw Error('Selecione uma placa pendente.');
+ const cats=await mlApi({acao:'categoria',titulo:d.titulo});
+ if(!cats.categorias?.length)throw Error('Categoria não encontrada.');
+ const escolha=prompt('Escolha o número da categoria:\n'+cats.categorias.map((c,i)=>(i+1)+' - '+c.nome).join('\n'),'1');if(escolha===null)return;
+ const cat=cats.categorias[Number(escolha)-1];if(!cat)throw Error('Categoria inválida.');
+ const prep=await mlApi({acao:'preparar',id:d.id,categoria:cat.id});
+ const atributos={};for(const a of prep.atributos){if(['BRAND','SELLER_SKU','ITEM_CONDITION'].includes(a.id))continue;const v=prompt(a.nome+' ('+a.id+')\n'+a.valores.slice(0,25).map(x=>x.name).join(' / ')+'\nInforme somente dados confirmados.');if(v===null)return;if(v.trim())atributos[a.id]=v.trim();}
+ const tipo=prompt('Tipo de anúncio (confira as tarifas na sua conta): gold_special = Clássico; gold_pro = Premium; free = Gratuito, se disponível.','gold_special');if(tipo===null)return;
+ if(!confirm('Publicar anúncio REAL? '+d.titulo+' | R$ '+d.preco+' | '+d.quantidade+' unidade(s) | '+cat.nome+' | '+(Number(d.garantia||0)?d.garantia+' dias de garantia contratual':'Sem garantia contratual adicional')+' | '+tipo+' . Confirme condição usada, compatibilidade, fotos e taxas.'))return;
+ const r=await mlApi({acao:'publicar',id:d.id,categoria:cat.id,atributos,tipo_anuncio:tipo,confirmado:true});
+ if(!r.publicado)throw Error('Publicação não confirmada.');alert('Publicado: '+r.link+(r.aviso?'\n'+r.aviso:''));await queueLoad();
+}
+autoBtn.onclick=()=>run(()=>publicarFicha(selected));
+
 </script></html>
