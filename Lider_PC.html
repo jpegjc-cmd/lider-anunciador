@@ -40,4 +40,62 @@ async function queueLoad(){view('manual');$('manualDetail').hidden=true;$('queue
 $('publishQueue').onclick=()=>run(queueLoad);$('queueRefresh').onclick=()=>run(queueLoad);$('backQueue').onclick=()=>run(queueLoad);$('manualCurrent').onclick=()=>{if(!busy){goManual=true;goNext=false;$('save').click()}};
 $('openML').onclick=()=>window.open('https://www.mercadolivre.com.br/vender','_blank','noopener');$('copyAll').onclick=()=>{if(selected)copyText(ficha(selected).map(([k,v])=>k+': '+(v||'A confirmar')).join('\n'))};
 $('markPublished').onclick=()=>run(async()=>{if(!selected)throw Error('Selecione um cadastro.');const ref=$('listingLink').value.trim();let valid=/^MLB-?\d+$/i.test(ref);try{const u=new URL(ref);valid=valid||(u.protocol==='https:'&&(u.hostname==='mercadolivre.com.br'||u.hostname.endsWith('.mercadolivre.com.br'))&&/MLB-?\d+/i.test(u.pathname))}catch{}if(!valid)throw Error('Informe o link do anúncio publicado ou o código MLB válido.');if(!confirm('Confirma que este anúncio já foi publicado no Mercado Livre?'))return;const {data,error}=await sb.from('produtos').update({status:'Publicado',anuncio_ml:ref}).eq('id',selected.id).select().single();if(error)throw error;selected=data;if(editing===data.id)fill(data);await queueLoad();msg('Publicação manual registrada. O anúncio foi retirado da fila.');});
+const mlBox = document.createElement('div');
+
+mlBox.innerHTML = `
+  <hr>
+  <strong>Mercado Livre</strong>
+  <p id="mlStatus" class="muted">
+    Verificar conexão
+  </p>
+  <button id="mlConnect"
+    style="background:#ffe600;color:#14243b">
+    Conectar Mercado Livre
+  </button>
+  <button id="mlCheck" class="secondary">
+    Verificar conexão
+  </button>
+`;
+
+$('nav').append(mlBox);
+
+async function mlApi(dados) {
+  const { data: { session } } =
+    await sb.auth.getSession();
+
+  if (!session) {
+    throw Error('Entre novamente no aplicativo.');
+  }
+
+  const { data, error } = await sb.functions.invoke(
+    'mercado-livre',
+    {
+      body: dados,
+      headers: {
+        Authorization: 'Bearer ' + session.access_token
+      }
+    }
+  );
+
+  if (error) throw error;
+  if (data.erro) throw Error(data.erro);
+
+  return data;
+}
+
+$('mlCheck').onclick = async () => {
+  try {
+    const d = await mlApi({ acao: 'status' });
+
+    $('mlStatus').textContent = d.conectado
+      ? 'Mercado Livre conectado'
+      : 'Conta ainda não conectada';
+  } catch (e) {
+    $('mlStatus').textContent = e.message;
+  }
+};
+
+$('mlConnect').onclick = () => {
+  msg('A autorização será liberada após concluir a integração no servidor.');
+};
 </script></html>
